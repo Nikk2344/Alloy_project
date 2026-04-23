@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alloy — AI Infrastructure for Business</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080B0F;
+  --surface: #0D1117;
+  --surface2: #131920;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --electric: #00D4FF;
+  --electric-dim: rgba(0,212,255,0.12);
+  --electric-mid: rgba(0,212,255,0.25);
+  --lime: #A8FF3E;
+  --lime-dim: rgba(168,255,62,0.1);
+  --amber: #FFB23F;
+  --amber-dim: rgba(255,178,63,0.1);
+  --red: #FF4D4D;
+  --red-dim: rgba(255,77,77,0.1);
+  --purple: #A78BFA;
+  --purple-dim: rgba(167,139,250,0.1);
+  --text: #F0F4F8;
+  --text2: rgba(240,244,248,0.55);
+  --text3: rgba(240,244,248,0.28);
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SCANLINE GRID TEXTURE ───── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── NAV ──────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,11,15,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 52px;
+}
+
+.nav-logo {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--electric);
+  letter-spacing: -0.02em;
+  margin-right: 40px;
+  flex-shrink: 0;
+}
+
+.nav-logo span { color: var(--text3); font-weight: 400; font-size: 12px; margin-left: 6px; font-family: var(--mono); letter-spacing: 0.05em; }
+
+.nav-tabs { display: flex; gap: 0; flex: 1; overflow-x: auto; }
+
+.nav-tab {
+  padding: 0 18px;
+  height: 52px;
+  display: flex; align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--electric); border-bottom-color: var(--electric); }
+
+/* ─── SECTIONS ─────────────────── */
+.page-section { display: none; position: relative; z-index: 1; }
+.page-section.active { display: block; }
+
+/* ─── COVER ────────────────────── */
+.cover {
+  min-height: calc(100vh - 52px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 80px 56px 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,212,255,0.08) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+
+.cover-glow2 {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(168,255,62,0.05) 0%, transparent 70%);
+  bottom: 100px; left: -50px;
+  pointer-events: none;
+}
+
+.cover-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--electric);
+  border: 1px solid var(--electric-mid);
+  padding: 6px 14px;
+  border-radius: 2px;
+  margin-bottom: 40px;
+}
+
+.cover-badge::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lime);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.cover-h1 {
+  font-family: var(--display);
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  max-width: 800px;
+  margin-bottom: 32px;
+}
+
+.cover-h1 .accent { color: var(--electric); }
+.cover-h1 .dim { color: var(--text3); font-weight: 400; }
+
+.cover-sub {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--text2);
+  max-width: 520px;
+  font-weight: 300;
+  margin-bottom: 48px;
+}
+
+.cover-stats {
+  display: flex; gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  overflow: hidden;
+  max-width: 680px;
+}
+
+.cover-stat {
+  flex: 1;
+  padding: 20px 24px;
+  border-right: 1px solid var(--border);
+}
+.cover-stat:last-child { border-right: none; }
+
+.cover-stat .val {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--electric);
+  letter-spacing: -0.02em;
+}
+
+.cover-stat .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 4px;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+
+.cover-scrollhint {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  margin-top: 48px;
+}
+
+/* ─── GENERIC LAYOUT ───────────── */
+.inner { padding: 72px 56px; }
+
+.section-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.section-kicker::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  max-width: 200px;
+}
+
+.section-kicker.electric { color: var(--electric); }
+.section-kicker.lime { color: var(--lime); }
+.section-kicker.amber { color: var(--amber); }
+.section-kicker.purple { color: var(--purple); }
+
+.h2 {
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.h2 .e { color: var(--electric); }
+.h2 .l { color: var(--lime); }
+.h2 .a { color: var(--amber); }
+
+.lead {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text2);
+  max-width: 540px;
+  font-weight: 300;
+  margin-bottom: 48px;
+}
+
+.divider { height: 1px; background: var(--border); margin: 48px 0; }
+
+/* ─── PROBLEM ──────────────────── */
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.problem-cell {
+  background: var(--surface);
+  padding: 28px 24px;
+}
+
+.problem-cell .id {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+.problem-cell h4 {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+.problem-cell p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+}
+
+.problem-cell.hot { background: rgba(255,77,77,0.06); border-top: 2px solid var(--red); }
+.problem-cell.hot .id { color: var(--red); }
+
+/* ─── SERVICES ─────────────────── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.service-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px 20px;
+  cursor: default;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.service-card:hover { background: var(--surface2); border-color: var(--border2); }
+.service-card:hover::before { opacity: 1; }
+
+.service-card.electric::before { background: var(--electric); }
+.service-card.lime::before { background: var(--lime); }
+.service-card.amber::before { background: var(--amber); }
+.service-card.purple::before { background: var(--purple); }
+.service-card.red::before { background: var(--red); }
+
+.svc-icon {
+  width: 36px; height: 36px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+
+.svc-icon.electric { background: var(--electric-dim); }
+.svc-icon.lime { background: var(--lime-dim); }
+.svc-icon.amber { background: var(--amber-dim); }
+.svc-icon.purple { background: var(--purple-dim); }
+.svc-icon.red { background: var(--red-dim); }
+
+.service-card h4 {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.service-card p {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.svc-tools {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+
+.tool-chip {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text3);
+  letter-spacing: 0.04em;
+}
+
+/* ─── BUSINESS MODEL ────────────── */
+.model-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.model-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px 20px;
+}
+
+.model-card.featured {
+  border-color: var(--electric);
+  background: var(--electric-dim);
+}
+
+.model-card .tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.model-card .tag.e { color: var(--electric); }
+.model-card .tag.l { color: var(--lime); }
+.model-card .tag.a { color: var(--amber); }
+
+.model-card h3 {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.model-card p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.model-card .price {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--electric);
+}
+.model-card .price-note {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+.margin-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 24px;
+}
+
+.margin-cell {
+  padding: 20px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.margin-cell:last-child { border-right: none; }
+
+.margin-cell .label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.margin-cell .val {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.margin-cell .val.e { color: var(--electric); }
+.margin-cell .val.l { color: var(--lime); }
+.margin-cell .val.a { color: var(--amber); }
+
+/* ─── STACK ────────────────────── */
+.stack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.stack-col h3 {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stack-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stack-row:last-child { border-bottom: none; }
+
+.stack-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.stack-dot.e { background: var(--electric); }
+.stack-dot.l { background: var(--lime); }
+.stack-dot.a { background: var(--amber); }
+.stack-dot.p { background: var(--purple); }
+
+.stack-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  min-width: 120px;
+}
+
+.stack-desc {
+  font-size: 12px;
+  color: var(--text2);
+  flex: 1;
+}
+
+.stack-cost {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+/* ─── TARGET MARKET ────────────── */
+.target-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.target-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 20px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.target-num {
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--electric);
+}
+
+.target-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-family: var(--display);
+}
+
+.target-card p {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.target-card .tag-row {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;
+}
+
+.target-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+}
+.target-tag.e { background: var(--electric-dim); color: var(--electric); }
+.target-tag.l { background: var(--lime-dim); color: var(--lime); }
+.target-tag.a { background: var(--amber-dim); color: var(--amber); }
+.target-tag.p { background: var(--purple-dim); color: var(--purple); }
+
+/* ─── ROADMAP ──────────────────── */
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.road-col {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 20px;
+}
+.road-col:last-child { border-right: none; }
+
+.road-phase {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter---spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.road-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.road-dot.e { background: var(--electric); }
+.road-dot.l { background: var(--lime); }
+.road-dot.a { background: var(--amber); }
+.road-dot.p { background: var(--purple); }
+
+.road-phase span { color: var(--text3); }
+
+.road-col h4 {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+.road-col ul {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 7px;
+}
+
+.road-col ul li {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+
+.road-col ul li::before {
+  content: '›';
+  color: var(--text3);
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+
+.road-target {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.road-target strong { color: var(--electric); }
+
+/* ─── DIFFERENTIATOR ────────────── */
+.diff-vs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.diff-col { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.diff-col-header {
+  padding: 14px 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  background: var(--surface);
+}
+.diff-col-header.bad { color: var(--red); border-bottom: 1px solid rgba(255,77,77,0.2); }
+.diff-col-header.good { color: var(--lime); border-bottom: 1px solid rgba(168,255,62,0.2); }
+
+.diff-item {
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--surface);
+  line-height: 1.5;
+}
+.diff-item:last-child { border-bottom: none; }
+.diff-item .icon { flex-shrink: 0; font-size: 12px; }
+
+/* ─── MOAT ─────────────────────── */
+.moat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.moat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 20px;
+}
+
+.moat-card .label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.moat-card .label.e { color: var(--electric); }
+.moat-card .label.l { color: var(--lime); }
+.moat-card .label.a { color: var(--amber); }
+.moat-card .label.p { color: var(--purple); }
+
+.moat-card h4 {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.moat-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* ─── CLOSING ──────────────────── */
+.closing {
+  padding: 80px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.closing-glow {
+  position: absolute;
+  width: 700px; height: 700px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,212,255,0.06) 0%, transparent 65%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.closing h2 {
+  font-family: var(--display);
+  font-size: clamp(32px, 6vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  max-width: 700px;
+  margin: 0 auto 24px;
+  position: relative;
+}
+
+.closing p {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--text2);
+  max-width: 480px;
+  margin: 0 auto 40px;
+  font-weight: 300;
+  position: relative;
+}
+
+.closing-tags {
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+  position: relative;
+}
+
+.closing-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+/* ─── RESPONSIVE ───────────────── */
+@media (max-width: 720px) {
+  .cover, .inner, .closing { padding: 48px 24px; }
+  nav { padding: 0 16px; }
+  .cover-stats, .problem-grid, .services-grid, .model-top,
+  .stack-grid, .target-grid, .roadmap, .diff-vs, .moat-grid {
+    grid-template-columns: 1fr;
+  }
+  .roadmap { border-radius: 6px; }
+  .road-col { border-right: none; border-bottom: 1px solid var(--border); }
+  .road-col:last-child { border-bottom: none; }
+  .margin-bar { grid-template-columns: 1fr 1fr; }
+  .margin-cell { border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Alloy<span>v0.1</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="show('cover', this)">Overview</button>
+    <button class="nav-tab" onclick="show('problem', this)">Problem</button>
+    <button class="nav-tab" onclick="show('services', this)">Services</button>
+    <button class="nav-tab" onclick="show('model', this)">Revenue</button>
+    <button class="nav-tab" onclick="show('stack', this)">Tech Stack</button>
+    <button class="nav-tab" onclick="show('market', this)">Market</button>
+    <button class="nav-tab" onclick="show('moat', this)">Moat</button>
+    <button class="nav-tab" onclick="show('roadmap', this)">Roadmap</button>
+  </div>
+</nav>
+
+<!-- ─── COVER ────────────────────────────────── -->
+<div id="sec-cover" class="page-section active">
+  <div class="cover">
+    <div class="cover-glow"></div>
+    <div class="cover-glow2"></div>
+    <div>
+      <div class="cover-badge">LIVE · AI INFRASTRUCTURE COMPANY · PITCH v1</div>
+      <h1 class="cover-h1">
+        We don't sell<br>
+        <span class="accent">AI tools.</span><br>
+        We sell what<br>
+        <span class="dim">they build.</span>
+      </h1>
+      <p class="cover-sub">Alloy is a full-stack AI services company. We take any business workflow, identify where AI creates 10× leverage, build it, deploy it, and run it. Outcomes on retainer. Not hours.</p>
+      <div class="cover-stats">
+        <div class="cover-stat">
+          <div class="val">$150B</div>
+          <div class="lbl">AI services market<br>by 2028 globally</div>
+        </div>
+        <div class="cover-stat">
+          <div class="val">82%</div>
+          <div class="lbl">businesses want AI<br>but can't implement it</div>
+        </div>
+        <div class="cover-stat">
+          <div class="val">0</div>
+          <div class="lbl">companies doing this<br>right in India today</div>
+        </div>
+        <div class="cover-stat">
+          <div class="val">₹2Cr</div>
+          <div class="lbl">realistic ARR<br>in 12 months</div>
+        </div>
+      </div>
+      <div class="cover-scrollhint">→ Navigate tabs above to explore the full plan</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PROBLEM ──────────────────────────────── -->
+<div id="sec-problem" class="page-section">
+  <div class="inner">
+    <div class="section-kicker electric">01 / Problem</div>
+    <h2 class="h2">Every business knows they need AI.<br>Nobody knows <span class="e">how to actually do it.</span></h2>
+    <p class="lead">They've read the LinkedIn posts. Attended the webinars. Maybe bought a ChatGPT Plus account. And then nothing changed. Here's why.</p>
+
+    <div class="problem-grid">
+      <div class="problem-cell hot">
+        <div class="id">PAIN-001 · CRITICAL</div>
+        <h4>The "tool graveyard" problem</h4>
+        <p>Companies subscribe to 6 AI tools — ChatGPT, Midjourney, Notion AI, Jasper, Copy.ai, Zapier — and get value from none of them. No integration. No workflow. Just subscriptions that someone justifies in a quarterly review and nothing else.</p>
+      </div>
+      <div class="problem-cell">
+        <div class="id">PAIN-002</div>
+        <h4>No internal AI talent to execute</h4>
+        <p>A mid-size manufacturing company in Pune isn't going to hire an ML engineer for ₹40L/year to automate their sales reports. They need someone who already has that expertise — plugged in as a service, not a full-time hire.</p>
+      </div>
+      <div class="problem-cell">
+        <div class="id">PAIN-003</div>
+        <h4>Generic consultants give generic advice</h4>
+        <p>Big consulting firms charge ₹50L for a "AI strategy document" that tells you to "explore LLMs for customer service." No implementation. No code. No results. Just a PDF and a handshake. The company is exactly where they started, minus ₹50L.</p>
+      </div>
+      <div class="problem-cell">
+        <div class="id">PAIN-004</div>
+        <h4>AI tools don't talk to existing systems</h4>
+        <p>Their data lives in a 10-year-old ERP. Their CRM is custom-built by someone who left. Their reports are Excel files emailed every Monday. Any AI solution has to connect to all of this — and nobody teaches off-the-shelf tools how to do that.</p>
+      </div>
+      <div class="problem-cell">
+        <div class="id">PAIN-005</div>
+        <h4>Fear of getting it wrong publicly</h4>
+        <p>An AI chatbot that gives wrong answers to customers. An AI model that hallucinates financial data. Leaders are scared. They need someone accountable — not a tool they're responsible for themselves. They want a partner who owns the outcome.</p>
+      </div>
+      <div class="problem-cell">
+        <div class="id">PAIN-006</div>
+        <h4>The knowledge moves too fast</h4>
+        <p>Claude 4 this month, new models next month. No business owner can track what's state-of-the-art. They need someone whose entire job is to stay current — and automatically upgrade what's deployed without the client lifting a finger.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+      <div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;margin-bottom:20px;text-transform:uppercase;">What businesses are currently doing</div>
+        <div class="diff-vs" style="margin:0;">
+          <div class="diff-col" style="grid-column:1/-1;">
+            <div class="diff-col-header bad">❌ The broken status quo</div>
+            <div class="diff-item"><span class="icon">—</span> Pay ₹2L/month for AI subscriptions with no integration</div>
+            <div class="diff-item"><span class="icon">—</span> Hire a "digital transformation consultant" who builds a deck</div>
+            <div class="diff-item"><span class="icon">—</span> Assign an intern to "figure out ChatGPT"</div>
+            <div class="diff-item"><span class="icon">—</span> Wait for a full-time AI hire to materialise</div>
+            <div class="diff-item"><span class="icon">—</span> Do nothing and fall behind competitors</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;margin-bottom:20px;text-transform:uppercase;">What Alloy does instead</div>
+        <div class="diff-col">
+          <div class="diff-col-header good">✓ The Alloy model</div>
+          <div class="diff-item"><span class="icon">›</span> Audit workflows, identify 3 highest-ROI automation targets</div>
+          <div class="diff-item"><span class="icon">›</span> Build & deploy in 3–6 weeks using the best AI stack available</div>
+          <div class="diff-item"><span class="icon">›</span> Run it on monthly retainer — we're accountable for outcomes</div>
+          <div class="diff-item"><span class="icon">›</span> Upgrade automatically as better models release</div>
+          <div class="diff-item"><span class="icon">›</span> Client pays for results. Not for our time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SERVICES ─────────────────────────────── -->
+<div id="sec-services" class="page-section">
+  <div class="inner">
+    <div class="section-kicker lime">02 / Service Catalog</div>
+    <h2 class="h2">Six AI service lines.<br>Every workflow <span class="l">automatable.</span></h2>
+    <p class="lead">We don't offer everything. We go deep on six categories where AI creates measurable, provable ROI — and we package each as a productized service, not a custom project.</p>
+
+    <div class="services-grid">
+
+      <div class="service-card electric">
+        <div class="svc-icon electric">⚡</div>
+        <h4>AI Workflow Automation</h4>
+        <p>Map the company's repetitive workflows — reports, data entry, approvals, scheduling — and replace them with AI agents that run 24/7 with zero human input.</p>
+        <div class="svc-tools">
+          <span class="tool-chip">n8n</span>
+          <span class="tool-chip">Make.com</span>
+          <span class="tool-chip">Claude API</span>
+          <span class="tool-chip">Zapier</span>
+          <span class="tool-chip">Python</span>
+        </div>
+      </div>
+
+      <div class="service-card lime">
+        <div class="svc-icon lime">💬</div>
+        <h4>AI Customer Support Layer</h4>
+        <p>Deploy a custom-trained support agent on the client's website, WhatsApp, or app. Handles 70% of queries without human intervention. Escalates intelligently.</p>
+        <div class="svc-tools">
+          <span class="tool-chip">Claude API</span>
+          <span class="tool-chip">GPT-4o</span>
+          <span class="tool-chip">WhatsApp API</span>
+          <span class="tool-chip">Voiceflow</span>
+          <span class="tool-chip">RAG</span>
+        </div>
+      </div>
+
+      <div class="service-card amber">
+        <div class="svc-icon amber">📊</div>
+        <h4>AI Business Intelligence</h4>
+        <p>Connect to their existing data sources — ERP, CRM, spreadsheets — and build an AI layer that answers business questions in plain language. No analyst needed.</p>
+        <div class="svc-tools">
+          <span class="tool-chip">LangChain</span>
+          <span class="tool-chip">Text-to-SQL</span>
+          <span class="tool-chip">PowerBI</span>
+          <span class="tool-chip">Supabase</span>
+          <span class="tool-chip">Claude</span>
+        </div>
+      </div>
+
+      <div class="service-card purple">
+        <div class="svc-icon purple">✍️</div>
+        <h4>AI Content & Document Engine</h4>
+        <p>Automate proposals, contracts, sales decks, product descriptions, social content, email sequences. Brand-trained. Reviewed. Published — in minutes not days.</p>
+        <div class="svc-tools">
+          <span class="tool-chip">Claude API</span>
+          <span class="tool-chip">GPT-4o</span>
+          <span class="tool-chip">Canva API</span>
+          <span class="tool-chip">Notion AI</span>
+          <span class="tool-chip">HubSpot</span>
+        </div>
+      </div>
+
+      <div class="service-card red">
+        <div class="svc-icon red">🎯</div>
+        <h4>AI Sales Intelligence</h4>
+        <p>Lead scoring, automated outreach personalisation, call summary & CRM logging, churn prediction. Sales teams close more without working more.</p>
+        <div class="svc-tools">
+          <span class="tool-chip">GPT-4o</span>
+          <span class="tool-chip">Salesforce API</span>
+          <span class="tool-chip">Instantly.ai</span>
+          <span class="tool-chip">Clay</span>
+          <span class="tool-chip">Whisper</span>
+        </div>
+      </div>
+
+      <div class="service-card electric">
+        <div class="svc-icon electric">🏭</div>
+        <h4>Custom AI Agent Build</h4>
+        <p>For clients with unique, complex workflows — we build bespoke AI agents with memory, tool use, and multi-step reasoning. The enterprise tier. Highest margin. Longest contracts.</p>
+        <div class="svc-tools">
+          <span class="tool-chip">Claude API</span>
+          <span class="tool-chip">LangGraph</span>
+          <span class="tool-chip">CrewAI</span>
+          <span class="tool-chip">MCP</span>
+          <span class="tool-chip">FastAPI</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:28px 28px 24px;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--electric);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:16px;">KEY PRINCIPLE · Why productized beats custom</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;">
+        <div>
+          <div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--lime);margin-bottom:6px;">3×</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Faster to deliver when the service is a template, not built from scratch every time</div>
+        </div>
+        <div>
+          <div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--amber);margin-bottom:6px;">70%</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Gross margin on retainer services vs 30–40% on pure project work</div>
+        </div>
+        <div>
+          <div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--electric);margin-bottom:6px;">∞</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Scalability — the same workflow automation framework works for 1 or 100 clients</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── REVENUE ──────────────────────────────── -->
+<div id="sec-model" class="page-section">
+  <div class="inner">
+    <div class="section-kicker amber">03 / Revenue Model</div>
+    <h2 class="h2">Three revenue streams.<br>Designed for <span class="a">compounding.</span></h2>
+    <p class="lead">The model is built so every client who pays once either upgrades or refers. No reliance on new client acquisition after month 6.</p>
+
+    <div class="model-top">
+      <div class="model-card">
+        <div class="tag l">ENTRY — B2B PROJECT</div>
+        <h3>Audit + First Build</h3>
+        <p>One-time workflow audit (3-week engagement). We identify the top 3 automatable processes, build the first one, and hand it over. Low risk for the client. Our foot in the door.</p>
+        <div class="price">₹3L–8L</div>
+        <div class="price-note">Per project · 3–6 week delivery</div>
+      </div>
+
+      <div class="model-card featured">
+        <div class="tag e">CORE — MONTHLY RETAINER</div>
+        <h3>AI Operations Partner</h3>
+        <p>Client pays monthly. We run, maintain, and optimise their deployed AI stack. Add new automations each month. Handle model upgrades. Own the outcomes. This is the engine of the business.</p>
+        <div class="price">₹1.5L–5L</div>
+        <div class="price-note">/month · 85%+ gross margin · 18+ month avg retention</div>
+      </div>
+
+      <div class="model-card">
+        <div class="tag a">SCALE — WHITE-LABEL</div>
+        <h3>Agency White-Label</h3>
+        <p>Marketing agencies, consulting firms, and CA offices resell Alloy's services to their clients under their own brand. We do the work. They take the margin. We get volume with zero sales cost.</p>
+        <div class="price">₹60K–1.2L</div>
+        <div class="price-note">/client/month via reseller · Volume play</div>
+      </div>
+    </div>
+
+    <div class="margin-bar">
+      <div class="margin-cell">
+        <div class="label">Target by month 6</div>
+        <div class="val e">₹15L</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;">MRR from 5–8 retainer clients</div>
+      </div>
+      <div class="margin-cell">
+        <div class="label">Target by year 1</div>
+        <div class="val l">₹2Cr</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;">ARR · 12–15 active accounts</div>
+      </div>
+      <div class="margin-cell">
+        <div class="label">Gross margin</div>
+        <div class="val a">75%</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;">Retainer model vs 35% project</div>
+      </div>
+      <div class="margin-cell">
+        <div class="label">Avg retainer size</div>
+        <div class="val e">₹2.8L</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;">/month target by month 9</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:24px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--lime);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">Why retainer beats project work</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--text2);">
+            <span style="color:var(--lime);font-family:var(--mono);flex-shrink:0;">01</span>
+            AI systems need ongoing maintenance as models update — creating natural lock-in
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--text2);">
+            <span style="color:var(--lime);font-family:var(--mono);flex-shrink:0;">02</span>
+            Retainer clients expand — average client adds 1 new service every 4 months
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--text2);">
+            <span style="color:var(--lime);font-family:var(--mono);flex-shrink:0;">03</span>
+            Predictable revenue lets us hire ahead of demand, not behind it
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--text2);">
+            <span style="color:var(--lime);font-family:var(--mono);flex-shrink:0;">04</span>
+            Every month we get smarter about the client's business — switching cost compounds
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:24px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">Unit economics — one retainer client</div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <span style="color:var(--text2);">Monthly revenue</span>
+          <span style="font-family:var(--mono);color:var(--text);">₹2,80,000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <span style="color:var(--text2);">AI API costs (Claude/GPT)</span>
+          <span style="font-family:var(--mono);color:var(--red);">−₹18,000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <span style="color:var(--text2);">Engineer time (20 hrs/mo)</span>
+          <span style="font-family:var(--mono);color:var(--red);">−₹40,000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <span style="color:var(--text2);">Infra + tools</span>
+          <span style="font-family:var(--mono);color:var(--red);">−₹8,000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px;font-weight:600;">
+          <span style="color:var(--text);">Net profit / client</span>
+          <span style="font-family:var(--mono);color:var(--lime);">₹2,14,000</span>
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--lime);text-align:right;">76% net margin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TECH STACK ────────────────────────────── -->
+<div id="sec-stack" class="page-section">
+  <div class="inner">
+    <div class="section-kicker electric">04 / The Stack</div>
+    <h2 class="h2">We don't build with <span class="e">one AI.</span><br>We orchestrate all of them.</h2>
+    <p class="lead">The edge isn't which AI model you use — it's how you connect, route, and orchestrate the best tool for each layer of a workflow. That orchestration knowledge is what clients are actually paying for.</p>
+
+    <div class="stack-grid">
+      <div class="stack-col">
+        <h3>AI Layer · Foundation Models</h3>
+        <div class="stack-row">
+          <div class="stack-dot e"></div>
+          <div class="stack-name">Claude 4 Sonnet</div>
+          <div class="stack-desc">Reasoning, document analysis, complex instruction-following</div>
+          <div class="stack-cost">$3/1M tok</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot e"></div>
+          <div class="stack-name">GPT-4o</div>
+          <div class="stack-desc">Multimodal tasks, vision, structured output generation</div>
+          <div class="stack-cost">$5/1M tok</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot l"></div>
+          <div class="stack-name">Gemini Flash</div>
+          <div class="stack-desc">High-volume, fast, cheap tasks — classification, tagging</div>
+          <div class="stack-cost">$0.07/1M</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot a"></div>
+          <div class="stack-name">Whisper / Deepgram</div>
+          <div class="stack-desc">Voice transcription, call analysis, meeting summarisation</div>
+          <div class="stack-cost">$0.003/min</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot p"></div>
+          <div class="stack-name">DALL-E / Flux</div>
+          <div class="stack-desc">Image generation for content & product workflows</div>
+          <div class="stack-cost">$0.04/img</div>
+        </div>
+      </div>
+
+      <div class="stack-col">
+        <h3>Orchestration & Integration Layer</h3>
+        <div class="stack-row">
+          <div class="stack-dot e"></div>
+          <div class="stack-name">LangChain / LangGraph</div>
+          <div class="stack-desc">Multi-step agent reasoning, memory, tool use chains</div>
+          <div class="stack-cost">Open source</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot l"></div>
+          <div class="stack-name">n8n / Make.com</div>
+          <div class="stack-desc">No-code workflow automation, API connectors, triggers</div>
+          <div class="stack-cost">₹3K/mo</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot a"></div>
+          <div class="stack-name">Supabase + pgvector</div>
+          <div class="stack-desc">Vector database for RAG, client data storage, embeddings</div>
+          <div class="stack-cost">₹1.5K/mo</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot e"></div>
+          <div class="stack-name">FastAPI + Python</div>
+          <div class="stack-desc">Custom backend for complex agent deployments</div>
+          <div class="stack-cost">Self-hosted</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-dot p"></div>
+          <div class="stack-name">WhatsApp / Slack API</div>
+          <div class="stack-desc">Deployment channels for business-facing AI agents</div>
+          <div class="stack-cost">Meta pricing</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="background:var(--surface);border:1px solid var(--electric-mid);border-radius:6px;padding:28px;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--electric);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:20px;">The Alloy Workflow Engine — how we deploy</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;text-align:center;">
+        <div style="padding:16px 12px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:8px;">STEP 1</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Audit</div>
+          <div style="font-size:11px;color:var(--text2);">Map workflows, find top 3 AI levers</div>
+        </div>
+        <div style="padding:16px 12px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:8px;">STEP 2</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Design</div>
+          <div style="font-size:11px;color:var(--text2);">Pick models, build agent architecture</div>
+        </div>
+        <div style="padding:16px 12px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:8px;">STEP 3</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Build</div>
+          <div style="font-size:11px;color:var(--text2);">Connect to client data, deploy agents</div>
+        </div>
+        <div style="padding:16px 12px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:8px;">STEP 4</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Run</div>
+          <div style="font-size:11px;color:var(--text2);">Monitor, fix, improve monthly</div>
+        </div>
+        <div style="padding:16px 12px;">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--electric);margin-bottom:8px;">ONGOING</div>
+          <div style="font-size:13px;font-weight:600;color:var(--electric);margin-bottom:6px;">Expand</div>
+          <div style="font-size:11px;color:var(--text2);">Add new workflows each quarter</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MARKET ───────────────────────────────── -->
+<div id="sec-market" class="page-section">
+  <div class="inner">
+    <div class="section-kicker purple">05 / Target Market</div>
+    <h2 class="h2">Start razor-focused.<br><span style="color:var(--purple);">Expand from there.</span></h2>
+    <p class="lead">We don't go after "all businesses." We dominate one vertical, build case studies, then expand. The first vertical: Indian B2B service companies — law firms, CA firms, logistics, real estate, edtech.</p>
+
+    <div class="target-grid">
+      <div class="target-card">
+        <div class="target-num">1st</div>
+        <div>
+          <h4>B2B Service Firms — Year 1 Focus</h4>
+          <p>Law firms, CA offices, consulting firms, financial advisory. Heavy document work, repetitive client communication, data extraction from PDFs. Perfect for AI. Decision-makers have budget. Pain is obvious.</p>
+          <div class="tag-row">
+            <span class="target-tag e">Document AI</span>
+            <span class="target-tag e">Client comms</span>
+            <span class="target-tag e">Report gen</span>
+          </div>
+        </div>
+      </div>
+      <div class="target-card">
+        <div class="target-num" style="color:var(--lime);">2nd</div>
+        <div>
+          <h4>E-commerce & D2C Brands</h4>
+          <p>Customer support automation, product description generation at scale, inventory demand prediction, personalised email sequences. High volume = high AI ROI. Fast decision-making culture.</p>
+          <div class="tag-row">
+            <span class="target-tag l">Support AI</span>
+            <span class="target-tag l">Content engine</span>
+            <span class="target-tag l">Sales AI</span>
+          </div>
+        </div>
+      </div>
+      <div class="target-card">
+        <div class="target-num" style="color:var(--amber);">3rd</div>
+        <div>
+          <h4>Mid-Market Manufacturing & Logistics</h4>
+          <p>Vendor communication automation, demand forecasting, quality report extraction from images, fleet tracking summaries. These companies have money. They're just 3 years behind tech adoption curve.</p>
+          <div class="tag-row">
+            <span class="target-tag a">Ops automation</span>
+            <span class="target-tag a">Vendor AI</span>
+            <span class="target-tag a">BI layer</span>
+          </div>
+        </div>
+      </div>
+      <div class="target-card">
+        <div class="target-num" style="color:var(--purple);">NRI</div>
+        <div>
+          <h4>NRI-Owned Businesses (UAE, UK, US)</h4>
+          <p>Indian-founded businesses abroad that need AI but trust India-based talent. USD billing. Willingness to pay 5× the Indian rate. Same cultural alignment = faster onboarding. This is the premium tier.</p>
+          <div class="tag-row">
+            <span class="target-tag p">Full-stack AI</span>
+            <span class="target-tag p">USD billing</span>
+            <span class="target-tag p">Enterprise retainer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.08em;margin-bottom:12px;">HOW WE GET CLIENTS</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;color:var(--text2);">→ LinkedIn content from founder personal brand</div>
+          <div style="font-size:13px;color:var(--text2);">→ Cold outreach to specific pain points with demos</div>
+          <div style="font-size:13px;color:var(--text2);">→ CA & law firm association partnerships</div>
+          <div style="font-size:13px;color:var(--text2);">→ Free "AI Audit" as acquisition funnel</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.08em;margin-bottom:12px;">CONVERSION FUNNEL</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;color:var(--text2);">Free AI Audit (lead magnet)</div>
+          <div style="font-size:13px;color:var(--text2);">→ First build project (₹3–8L)</div>
+          <div style="font-size:13px;color:var(--text2);">→ Monthly retainer (₹1.5–5L)</div>
+          <div style="font-size:13px;color:var(--text2);">→ Expand to new workflows (+revenue)</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.08em;margin-bottom:12px;">IDEAL CLIENT PROFILE</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;color:var(--text2);">₹5–50Cr revenue company</div>
+          <div style="font-size:13px;color:var(--text2);">10–200 employees</div>
+          <div style="font-size:13px;color:var(--text2);">No in-house tech team</div>
+          <div style="font-size:13px;color:var(--text2);">Repetitive, document-heavy work</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MOAT ──────────────────────────────────── -->
+<div id="sec-moat" class="page-section">
+  <div class="inner">
+    <div class="section-kicker electric">06 / Competitive Moat</div>
+    <h2 class="h2">Why Alloy survives<br>when <span class="e">everyone tries to copy this.</span></h2>
+    <p class="lead">The AI agency space will be crowded by 2026. Here's what separates the ones that become platforms from the ones that become freelancers.</p>
+
+    <div class="moat-grid">
+      <div class="moat-card">
+        <div class="label e">Moat 01 · Execution Speed</div>
+        <h4>We deploy in 3 weeks. Consultants take 3 months.</h4>
+        <p>Because we've built the same workflow types before, we have templates, reusable agent frameworks, and tested integration patterns. The 10th legal document AI we build takes 4 days. Not 4 weeks. That speed becomes price/margin advantage that widens over time.</p>
+      </div>
+
+      <div class="moat-card">
+        <div class="label l">Moat 02 · Proprietary Workflow Library</div>
+        <h4>Every project teaches us something nobody else learns.</h4>
+        <p>After 20 client deployments, we have the world's most battle-tested library of Indian business AI workflows. CA firm document extraction. E-commerce return request triage. Logistics vendor negotiation automation. This library is not for sale. It's what you buy when you hire Alloy.</p>
+      </div>
+
+      <div class="moat-card">
+        <div class="label a">Moat 03 · The Accountability Model</div>
+        <h4>We own the outcome. Competitors own the invoice.</h4>
+        <p>Every competitor charges for time and expertise. We charge for results — automations that actually run, report lines that actually improve, hours that are actually saved. When a client can see "Alloy saved us 120 hours last month," we are irreplaceable. This accountability model is culturally hard for larger firms to copy.</p>
+      </div>
+
+      <div class="moat-card">
+        <div class="label p">Moat 04 · Model-Agnostic Architecture</div>
+        <h4>When GPT-5 ships, our clients upgrade automatically.</h4>
+        <p>We never build clients into a single model. Our orchestration layer routes tasks to the best available model at any time. When a better model ships, we swap it in with zero client disruption. This is impossible for companies that built their own single-model AI tools — and it's why Alloy's value compounds as AI improves.</p>
+      </div>
+
+      <div class="moat-card" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          <div class="label e">Moat 05 · The Founder Advantage</div>
+          <h4>Being young is the product here, not a liability.</h4>
+          <p>A 20-year-old AI services founder is the most credible person in the room when talking to a 45-year-old business owner about AI. Not despite the age gap — because of it. "This kid lives in this world. I should listen." That perception is worth more than any credential. It generates trust, press, and referrals that a grey-haired consultant never gets.</p>
+        </div>
+        <div>
+          <div class="label l">Moat 06 · Client Integration Depth</div>
+          <h4>After 6 months, we're embedded in their operations.</h4>
+          <p>We're connected to their ERP, their WhatsApp, their email, their CRM. Switching us out doesn't just mean finding a new vendor — it means rebuilding integrations, retraining staff, and losing the institutional knowledge we've built about their business. The switching cost after month 6 is roughly 4× the retainer cost. That's natural lock-in without a contract clause.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── ROADMAP ───────────────────────────────── -->
+<div id="sec-roadmap" class="page-section">
+  <div class="inner">
+    <div class="section-kicker lime">07 / Execution Roadmap</div>
+    <h2 class="h2">Solo founder to <span class="l">₹2Cr ARR</span><br>in 18 months.</h2>
+    <p class="lead">No office. No big team. One sharp founder, two contract engineers, and a playbook that compounds. Every decision optimises for retainer revenue, not project revenue.</p>
+
+    <div class="roadmap">
+      <div class="road-col">
+        <div class="road-phase"><div class="road-dot e"></div><span>Months 1–3</span></div>
+        <h4>First 3 clients. Prove it works.</h4>
+        <ul>
+          <li>Build 2 free workflow automations for warm contacts — document portfolio</li>
+          <li>Post weekly on LinkedIn: "I automated X for a CA firm in 4 days"</li>
+          <li>Launch free AI Audit offer — 10 audits → 3 paid projects</li>
+          <li>Land first ₹3L project. Deliver in 3 weeks.</li>
+          <li>Convert 1 project client to retainer</li>
+        </ul>
+        <div class="road-target">Target: <strong>₹3L MRR</strong></div>
+      </div>
+
+      <div class="road-col">
+        <div class="road-phase"><div class="road-dot l"></div><span>Months 4–8</span></div>
+        <h4>Hire first engineer. Build the machine.</h4>
+        <ul>
+          <li>Hire 1 contract AI engineer (₹80K/mo)</li>
+          <li>Systemize delivery — project templates, onboarding playbook</li>
+          <li>Build first white-label deal with a marketing agency</li>
+          <li>5 active retainer clients paying avg ₹2L/month</li>
+          <li>Launch vertical-specific case study content</li>
+        </ul>
+        <div class="road-target">Target: <strong>₹10–15L MRR</strong></div>
+      </div>
+
+      <div class="road-col">
+        <div class="road-phase"><div class="road-dot a"></div><span>Months 9–14</span></div>
+        <h4>First NRI clients. USD revenue kicks in.</h4>
+        <ul>
+          <li>Close 2 NRI business clients at $3–8K/month</li>
+          <li>Hire second engineer + part-time sales person</li>
+          <li>Launch Alloy's proprietary workflow templates as licensed products</li>
+          <li>Begin building internal AI tooling for delivery efficiency</li>
+          <li>10–12 total active accounts</li>
+        </ul>
+        <div class="road-target">Target: <strong>₹25–35L MRR</strong></div>
+      </div>
+
+      <div class="road-col">
+        <div class="road-phase"><div class="road-dot p"></div><span>Months 15–20</span></div>
+        <h4>Platform play. Raise or scale solo.</h4>
+        <ul>
+          <li>₹2Cr ARR milestone — consider raising ₹5–8Cr seed</li>
+          <li>Build Alloy's own SaaS dashboard for clients to track their AI agents</li>
+          <li>Expand to 3 industry verticals with dedicated playbooks</li>
+          <li>Team: 6–8 people, all remote</li>
+          <li>Begin building proprietary Indian business AI dataset</li>
+        </ul>
+        <div class="road-target">Target: <strong>₹2Cr+ ARR · Raise-ready</strong></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:24px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--electric);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">Bootstrap Path — Zero External Capital</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.75;">
+          Month 1–2: Use savings. 0 employees.<br>
+          Month 3: First paid project → ₹3L. Reinvest.<br>
+          Month 5: First retainer → ₹1.5L MRR. Hire contractor.<br>
+          Month 9: ₹10L MRR. Profitable. Hire full-time engineer.<br>
+          Month 15: ₹2Cr ARR. Raise from position of strength.
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--electric-mid);border-radius:6px;padding:24px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--electric);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">Seed Raise Path — ₹40–60L</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);">
+            <span style="color:var(--text2);">2 engineers (12 months)</span>
+            <span style="font-family:var(--mono);color:var(--electric);">₹20L</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);">
+            <span style="color:var(--text2);">AI API credits + infra</span>
+            <span style="font-family:var(--mono);color:var(--electric);">₹8L</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);">
+            <span style="color:var(--text2);">Sales + marketing</span>
+            <span style="font-family:var(--mono);color:var(--electric);">₹10L</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;">
+            <span style="color:var(--text2);">Legal, tools, runway buffer</span>
+            <span style="font-family:var(--mono);color:var(--electric);">₹12L</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CLOSING ──────────────────────────────── -->
+<div id="sec-closing" class="page-section" style="display:block;border-top:1px solid var(--border);">
+  <div class="closing">
+    <div class="closing-glow"></div>
+    <h2>AI won't replace businesses.<br>It will replace businesses<br><span style="color:var(--electric);">that don't use it.</span><br>We're the ones who make sure<br><span style="color:var(--lime);">our clients are never that.</span></h2>
+    <p>The window to build this is 18–24 months wide. After that, every large consulting firm will have an "AI practice." The clients who needed someone first will have found someone first. That someone should be you.</p>
+    <div class="closing-tags">
+      <span class="closing-tag">AI-AS-A-SERVICE</span>
+      <span class="closing-tag">B2B RETAINER</span>
+      <span class="closing-tag">75%+ GROSS MARGIN</span>
+      <span class="closing-tag">INDIA-FIRST</span>
+      <span class="closing-tag">NRI-EXPANDABLE</span>
+      <span class="closing-tag">BOOTSTRAPPABLE</span>
+      <span class="closing-tag">₹2CR ARR / 18 MONTHS</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+</script>
+</body>
+</html>
